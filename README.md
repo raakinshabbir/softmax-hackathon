@@ -1,33 +1,41 @@
-# Kestrel Kids Safety
+# Kestrel Kids Safety ⛷️
 
-**A full-stack ski school app that coordinates check-in, missing-child response, and authorized pickup across five roles.** Built by Team 2 for the Softmax Hackathon.
+**A ski school safety app built by Team 2 at the Softmax Hackathon.** Follow one skier from the family portal to the front desk, with a detour to ski patrol.
 
-What happens if a parent presents a valid pickup pass while ski patrol is still looking for their child? Kestrel Kids blocks the release, directs the front desk to call patrol, and keeps the incident open for responders. The same rule applies whether staff scan a QR code or look up the child manually.
+[![What if a skier goes missing? Watch the 44-second Kestrel Kids demo](docs/demo/alpine-cover.jpg)](docs/demo/Kestrel-Kids-Alpine.mp4)
 
-[Run the demo](#run-the-demo) · [Explore the service layer](lib/services/mock.ts) · [Browse Playwright scenarios](tests/scenarios) · [Read the product spec](SPEC.md)
+**[▶ Watch the 44-second demo](docs/demo/Kestrel-Kids-Alpine.mp4)** · [Download MP4](https://github.com/raakinshabbir/softmax-hackathon/raw/refs/heads/main/docs/demo/Kestrel-Kids-Alpine.mp4) · [Open the live app](https://kestrel-kids-safety.apps.piezas.ai/) · [Run locally](#run-the-demo)
 
-## Follow a lesson day
+The video uses fictional records and a sample pass. The live app requires a demo account. You can try all five roles locally without a Piezas key.
 
-The demo uses fictional families. Sign out and switch accounts between steps to see how each decision affects the next person.
+## One skier, five roles, one tough call
 
-| Role | Try it with Ava Shah in Group 14 |
+Ava is eight. She skis with Group 14, has a peanut allergy, and carries an EpiPen in her backpack. Her instructor needs those last two details in seconds. The front desk needs to know who can take her home.
+
+**Now imagine Ava’s parent arrives with a valid QR pass while patrol is still looking for her.**
+
+> **Release blocked: call patrol.**
+
+That’s the response the server returns. Scanning a pass and looking up Ava by hand both lead to the same decision. An open incident stops pickup.
+
+| On the mountain | What each person can do |
 | --- | --- |
-| [Parent](app/parent) · Priya Shah | Complete Ava’s missing medical information and generate a pickup pass for an authorized adult. |
-| [Front desk](app/desk) · Casey Morgan | Check Ava in and record her bib number and clothing. |
-| [Instructor](app/instructor) · Jordan Lee | Open the Group 14 roster, review safety alerts, and report Ava missing with a last-seen time and location. |
-| [Ski patrol](app/patrol) · Rob Fournier | Open the incident packet and review the information available to responders. Switch back to the desk to see the pickup block while the incident is open. |
-| [Admin](app/admin) · Hana Sato | Review the audit log for the incident packet access and check which families still have incomplete profiles. |
+| [Parent · Priya](app/parent) | Update Ava’s medical details, choose authorized adults and issue a lesson pass. |
+| [Instructor · Jordan](app/instructor) | See safety alerts for Group 14. If Ava goes missing, radio patrol first, then record where and when she was last seen. |
+| [Ski patrol · Rob](app/patrol) | Open Ava’s incident packet, review emergency contacts and document the response. |
+| [Front desk · Casey](app/desk) | Check photo ID, verify pickup authorization and record a release or denial. |
+| [Admin · Hana](app/admin) | Spot incomplete profiles, manage lesson groups and review who opened an incident packet. |
 
-Staff can also send group announcements, reply privately, and track who has viewed or acknowledged an emergency alert.
-
-## Engineering decisions
+## Under the hood
 
 **Next.js App Router · React · TypeScript · Tailwind CSS · Piezas · Playwright**
 
-- **Role and assignment checks.** The [session layer](lib/session.ts) derives identity and role on the server. The [service layer](lib/services/mock.ts) checks relationships too, so an instructor can report a child missing only for an assigned group.
-- **Single-use QR passes.** The app generates codes with `qrcode` and scans them with ZXing. At redemption, the server checks expiration, prior use, attendance, and open incidents. Pickup also requires an active authorized adult and staff confirmation of a photo ID check.
-- **Time-limited access to sensitive details.** Opening a patrol packet creates an audit event. Closing the incident preserves its timeline while removing medical details and emergency contacts from the packet.
-- **Shared business rules across two data sources.** The [service adapter](lib/services/index.ts) runs the same decisions against in-memory fixtures and Piezas records. In Piezas mode, it serializes reads and writes within each server process and [persists only changed records](lib/services/piezas-store.ts).
+- **What if an instructor guesses another child’s URL?** The [server session](lib/session.ts) establishes identity. The [service layer](lib/services/mock.ts) also checks the instructor’s assignment for that lesson day.
+- **What if a parent removes an adult after issuing a pass?** The desk scans the QR code with ZXing. At redemption, the server rechecks the active pickup list, pass expiry, prior use, attendance, open incidents and staff confirmation of a photo ID check.
+- **What happens when patrol closes a case?** The timeline stays available. Medical details and emergency contacts disappear from the incident packet. Opening the packet creates an audit event.
+- **How does the local demo stay consistent with the hosted app?** Both use the [same business rules](lib/services/index.ts). In Piezas mode, the server queues operations within each process and [writes back only changed records](lib/services/piezas-store.ts).
+
+[Product spec](SPEC.md) · [Service contract](lib/services/contract.ts) · [End-to-end scenarios](tests/scenarios)
 
 ## Run the demo
 
@@ -51,9 +59,9 @@ npm run demo:accounts
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000) and sign in as Priya Shah using the credentials printed in your terminal. Restart the development server to reset the demo. Keep credentials private and use fictional data only.
+Open [localhost:3000](http://localhost:3000) and sign in as Priya Shah using the credentials printed in your terminal. Switch accounts to follow Ava through Group 14 with Jordan Lee. Restart the development server to reset the demo. Keep credentials private and use fictional data only.
 
-## Verification
+## Run the checks
 
 Run these checks from the repository root with the demo `.env` in place. The Playwright commands below use a separate development server on port 3100 and enable fixture resets for that test process.
 
