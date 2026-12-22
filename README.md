@@ -6,6 +6,27 @@ We built Kestrel Kids for the Softmax Hackathon to help ski schools manage check
 
 [Download the demo](https://github.com/raakinshabbir/softmax-hackathon/raw/refs/heads/main/docs/demo/Kestrel-Kids-Alpine.mp4) · [Live app](https://kestrel-kids-safety.apps.piezas.ai/) (account required) · [Local setup](#local-setup)
 
+## Demo accounts
+
+The video follows Priya Shah and Jordan Lee. For local passwords, finish the [setup](#local-setup) and run `npm run demo:accounts`. The live app uses separate credentials.
+
+<details>
+<summary>All nine demo logins</summary>
+
+| Role | Name | Email |
+| --- | --- | --- |
+| Parent | Priya Shah | `priya.shah@example.test` |
+| Parent | Dana Whitfield | `dana.whitfield@example.test` |
+| Parent | Ngozi Okafor | `ngozi.okafor@example.test` |
+| Parent | Leila Haddad | `leila.haddad@example.test` |
+| Instructor · Group 14 | Jordan Lee | `jordan.lee@example.test` |
+| Instructor · Group 9 | Sam Rivera | `sam.rivera@example.test` |
+| Front desk | Casey Morgan | `casey.morgan@example.test` |
+| Ski patrol | Rob Fournier | `rob.fournier@example.test` |
+| Admin | Hana Sato | `hana.sato@example.test` |
+
+</details>
+
 ## How pickup works
 
 A parent can issue a single-use QR pass to an authorized adult. The pickup list can change between breakfast and the end of a lesson, so the server checks it again when the desk scans the pass. Staff also have to confirm they checked photo ID.
